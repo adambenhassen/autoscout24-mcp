@@ -6,6 +6,14 @@ Captured 2026-07-05 from autoscout24.de via `go run ./cmd/capture-fixtures <url>
 - `listing_page.html` — /angebote/bmw-320-d-xdrive-mild-hybrid-aut-diesel-cat_ma13mo1641-37d4ccc4-6999-48ef-a92a-2c37232f177d
 - `dealer_page.html` — /haendler/auto-kreher-gmbh?atype=C
 
+Belgian fixtures, captured 2026-12-28 from autoscout24.be (`/nl/` locale):
+
+- `be_search_page.html` — https://www.autoscout24.be/nl/lst/kia/ev3?zip=2500&zipr=50&fuel=E
+- `be_listing_page.html` — /nl/aanbod/kia-ev3-81-4-kwh-gt-line-leverbaar-januari-elektrisch-zwart-cat_ma39mo76880-3815ea46-539d-4406-b3c5-a09481af8775 (EV: `vehicle.primaryFuel` is null, the fuel is in `vehicle.fuelCategory`)
+- `be_dealer_page.html` — /nl/verkopers/kia-vermant-used-car
+
+Same JSON shape as `.de`; relative URLs already include the locale prefix.
+
 All pages embed `<script id="__NEXT_DATA__" type="application/json">…</script>`.
 
 ## Search page (`props.pageProps`)

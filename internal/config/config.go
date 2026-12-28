@@ -8,9 +8,9 @@ import (
 	"time"
 )
 
-// validMarkets are the supported flat-structure markets. Belgium (.be) is
-// excluded: it requires a /nl/ or /fr/ locale path prefix this scheme lacks.
-var validMarkets = []string{"de", "com", "it", "fr", "nl", "at", "es"}
+// validMarkets are the supported markets. Belgium (.be) is bilingual, so it is
+// offered per locale: be-nl (Dutch) and be-fr (French).
+var validMarkets = []string{"de", "com", "it", "fr", "nl", "at", "es", "be-nl", "be-fr"}
 var validFetchers = []string{"http", "camoufox"}
 
 type Config struct {
