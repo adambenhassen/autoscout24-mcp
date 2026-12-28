@@ -12,7 +12,7 @@
 
 </div>
 
-MCP server for [AutoScout24](https://www.autoscout24.de) (European car marketplace: `.de`, `.com`, `.it`, …), written in Go. Lets LLMs search car listings, fetch full listing details, run market price analysis, and look up dealers. Data comes from the site's embedded `__NEXT_DATA__` JSON with a configurable anti-bot escalation chain: plain HTTP → Camoufox stealth browser.
+MCP server for [AutoScout24](https://www.autoscout24.de) (European car marketplace: `.de`, `.com`, `.it`, `.be`, …), written in Go. Lets LLMs search car listings, fetch full listing details, run market price analysis, and look up dealers. Data comes from the site's embedded `__NEXT_DATA__` JSON with a configurable anti-bot escalation chain: plain HTTP → Camoufox stealth browser.
 
 ## Table of Contents
 
@@ -79,7 +79,7 @@ All configuration is via environment variables:
 
 | Env var | Default | Meaning |
 |---------|---------|---------|
-| `AS24_MARKET` | `de` | Market TLD: `de`, `com`, `it`, `fr`, `nl`, `at`, `es` |
+| `AS24_MARKET` | `de` | Market: `de`, `com`, `it`, `fr`, `nl`, `at`, `es`, or `be-nl` / `be-fr` for Belgium (Dutch / French locale) |
 | `AS24_FETCHERS` | `http,camoufox` | Ordered escalation chain; any of `http`, `camoufox` |
 | `AS24_HTTP_ADDR` | (unset) | If set (e.g. `:8080`), also serves MCP streamable HTTP; stdio is always on |
 | `AS24_CAMOUFOX_CMD` | `uvx camoufox server` | Command to launch the Camoufox sidecar |

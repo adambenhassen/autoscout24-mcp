@@ -33,7 +33,7 @@ type SearchParams struct {
 
 // BuildSearchURL renders SearchParams into an AutoScout24 /lst URL.
 func BuildSearchURL(marketCode string, p SearchParams) string {
-	base := marketFor(marketCode).host + "/lst"
+	base := marketFor(marketCode).root() + "/lst"
 	if p.Make != "" {
 		base += "/" + slugify(p.Make)
 		if p.Model != "" {

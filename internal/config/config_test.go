@@ -51,3 +51,24 @@ func TestLoadOverrides(t *testing.T) {
 		t.Fatalf("bad fetchers: %v", cfg.Fetchers)
 	}
 }
+
+func TestLoadAcceptsBelgianMarkets(t *testing.T) {
+	for _, m := range []string{"be-nl", "be-fr"} {
+		cfg, err := config.Load(func(k string) string {
+			if k == "AS24_MARKET" {
+				return m
+			}
+			return ""
+		})
+		if err != nil || cfg.Market != m {
+			t.Fatalf("%s: cfg=%+v err=%v", m, cfg, err)
+		}
+	}
+}
+
+func TestLoadRejectsBareBelgium(t *testing.T) {
+	env := map[string]string{"AS24_MARKET": "be"}
+	if _, err := config.Load(func(k string) string { return env[k] }); err == nil {
+		t.Fatal("want error for be without locale")
+	}
+}
