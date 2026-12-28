@@ -7,21 +7,25 @@ import "strings"
 // in .de but /annunci/ in .it), so ID/slug lookups must use the right ones.
 type market struct {
 	host       string // e.g. https://www.autoscout24.de
+	prefix     string // locale path prefix, e.g. /nl on .be; empty on flat markets
 	listingSeg string // path segment for a single listing, e.g. angebote
 	dealerSeg  string // path segment for a dealer page, e.g. haendler
 }
 
-// markets are the flat-structure European markets (verified against the live
+// root is the base for every site path: the host plus the locale prefix.
+func (m market) root() string { return m.host + m.prefix }
+
+// markets are the supported European markets (verified against the live
 // site). Belgium (.be) is intentionally absent: it requires a /nl/ or /fr/
-// locale prefix on every path, which this flat URL scheme does not support.
+// locale prefix on every path.
 var markets = map[string]market{
-	"de":  {"https://www.autoscout24.de", "angebote", "haendler"},
-	"com": {"https://www.autoscout24.com", "offers", "dealerinfo"},
-	"it":  {"https://www.autoscout24.it", "annunci", "concessionari"},
-	"fr":  {"https://www.autoscout24.fr", "offres", "garages"},
-	"es":  {"https://www.autoscout24.es", "anuncios", "profesionales"},
-	"nl":  {"https://www.autoscout24.nl", "aanbod", "autobedrijven"},
-	"at":  {"https://www.autoscout24.at", "angebote", "haendler"},
+	"de":  {"https://www.autoscout24.de", "", "angebote", "haendler"},
+	"com": {"https://www.autoscout24.com", "", "offers", "dealerinfo"},
+	"it":  {"https://www.autoscout24.it", "", "annunci", "concessionari"},
+	"fr":  {"https://www.autoscout24.fr", "", "offres", "garages"},
+	"es":  {"https://www.autoscout24.es", "", "anuncios", "profesionales"},
+	"nl":  {"https://www.autoscout24.nl", "", "aanbod", "autobedrijven"},
+	"at":  {"https://www.autoscout24.at", "", "angebote", "haendler"},
 }
 
 // marketFor resolves a market code, falling back to .de for unknown codes

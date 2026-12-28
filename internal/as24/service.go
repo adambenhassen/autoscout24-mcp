@@ -67,7 +67,7 @@ func (s *Service) resolveTarget(idOrURL, seg, kind, idWord string) (string, erro
 		}
 		return idOrURL, nil
 	}
-	return s.mkt.host + "/" + seg + "/" + url.PathEscape(idOrURL), nil
+	return s.mkt.root() + "/" + seg + "/" + url.PathEscape(idOrURL), nil
 }
 
 // MakesModels returns valid make names, and model names for the given make,
