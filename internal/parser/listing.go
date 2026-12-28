@@ -66,6 +66,9 @@ type rawListingDetails struct {
 		PrimaryFuel              struct {
 			Formatted string `json:"formatted"`
 		} `json:"primaryFuel"`
+		FuelCategory struct {
+			Formatted string `json:"formatted"`
+		} `json:"fuelCategory"`
 		TransmissionType string          `json:"transmissionType"`
 		BodyType         string          `json:"bodyType"`
 		BodyColor        string          `json:"bodyColor"`
@@ -120,7 +123,7 @@ func ParseListing(html []byte, base string) (*ListingDetails, error) {
 			PriceEUR:   r.Prices.Public.PriceRaw,
 			MileageKM:  r.Vehicle.MileageInKmRaw,
 			FirstReg:   r.Vehicle.FirstRegistrationDateRaw,
-			Fuel:       r.Vehicle.PrimaryFuel.Formatted,
+			Fuel:       firstNonEmpty(r.Vehicle.PrimaryFuel.Formatted, r.Vehicle.FuelCategory.Formatted),
 			Gearbox:    r.Vehicle.TransmissionType,
 			PowerKW:    r.Vehicle.RawPowerInKw,
 			SellerType: strings.ToLower(r.Seller.Type),
@@ -182,4 +185,15 @@ func flattenEquipment(raw json.RawMessage) []string {
 	// byCategory is a map, so iteration order is random; sort for a stable result.
 	slices.Sort(out)
 	return out
+}
+
+// firstNonEmpty returns the first non-empty string. Used for fields with a
+// fallback source, e.g. EVs have a null primaryFuel but a filled fuelCategory.
+func firstNonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }

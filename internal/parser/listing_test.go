@@ -91,3 +91,15 @@ func TestParseDealerJunk(t *testing.T) {
 		t.Fatalf("want ErrParse, got %v", err)
 	}
 }
+
+func TestParseListingFuelFallback(t *testing.T) {
+	// EV listings carry a null primaryFuel; the fuel is only in fuelCategory.
+	html := []byte(`<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"listingDetails":{"id":"ev-1","vehicle":{"primaryFuel":{"raw":null,"formatted":null},"fuelCategory":{"raw":"E","formatted":"Electric"}}}}}}</script>`)
+	d, err := parser.ParseListing(html, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Fuel != "Electric" {
+		t.Fatalf("want fuel from fuelCategory, got %q", d.Fuel)
+	}
+}
