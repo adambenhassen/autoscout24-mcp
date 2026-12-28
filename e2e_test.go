@@ -25,13 +25,15 @@ func TestE2ESmoke(t *testing.T) {
 	endpoint := "http://" + addr
 
 	bin := filepath.Join(t.TempDir(), "autoscout24-mcp")
-	build := exec.Command("go", "build", "-o", bin, "./cmd/autoscout24-mcp")
+	build := exec.CommandContext(t.Context(), "go", "build", "-o", bin, "./cmd/autoscout24-mcp") //nolint:gosec // bin is a path in t.TempDir()
 	build.Stdout, build.Stderr = os.Stderr, os.Stderr
 	if err := build.Run(); err != nil {
 		t.Fatalf("build binary: %v", err)
 	}
 
-	srv := exec.Command(bin)
+	// Not CommandContext: t.Context() is canceled before Cleanup runs, which
+	// would kill the server before stopProcess can check its SIGINT handling.
+	srv := exec.Command(bin) //nolint:gosec,noctx // bin is the binary built above
 	srv.Env = append(os.Environ(),
 		"AS24_HTTP_ADDR="+addr,
 		"AS24_FETCHERS=http", // no camoufox binary in CI; boot never needs it
@@ -84,7 +86,7 @@ func TestE2ESmoke(t *testing.T) {
 // poll below absorbs the normal startup delay.
 func freeAddr(t *testing.T) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
+	l, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +102,7 @@ func waitPort(t *testing.T, addr string) {
 	t.Helper()
 	deadline := time.Now().Add(20 * time.Second)
 	for time.Now().Before(deadline) {
-		c, err := net.DialTimeout("tcp", addr, time.Second)
+		c, err := (&net.Dialer{Timeout: time.Second}).DialContext(t.Context(), "tcp", addr)
 		if err == nil {
 			if cerr := c.Close(); cerr != nil {
 				t.Logf("close probe connection: %v", cerr)
@@ -134,6 +136,8 @@ func stopProcess(t *testing.T, srv *exec.Cmd) {
 		if kerr := srv.Process.Kill(); kerr != nil {
 			t.Errorf("kill server: %v", kerr)
 		}
-		<-done
+		if werr := <-done; werr != nil {
+			t.Logf("server after kill: %v", werr)
+		}
 	}
 }
